@@ -1,0 +1,68 @@
+{
+  "info": { "name": "AA01 - Seguridad Distribuida", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "authUrl", "value": "https://localhost:7072" },
+    { "key": "usuariosUrl", "value": "https://localhost:7102" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Registro local",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Cliente Prueba\",\n  \"correo\": \"cliente@example.test\",\n  \"contrasena\": \"PruebaSegura2026!\",\n  \"confirmacion\": \"PruebaSegura2026!\"\n}" }, "url": "{{authUrl}}/api/auth/registro" }
+    },
+    {
+      "name": "Login local",
+      "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().accessToken);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"correo\": \"cliente@example.test\",\n  \"contrasena\": \"PruebaSegura2026!\"\n}" }, "url": "{{authUrl}}/api/auth/login" }
+    },
+    {
+      "name": "Consultar mi perfil",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{usuariosUrl}}/api/perfiles/mio" }
+    },
+    {
+      "name": "Actualizar mi perfil",
+      "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"nombre\": \"Cliente Actualizado\" }" }, "url": "{{usuariosUrl}}/api/perfiles/mio" }
+    },
+    {
+      "name": "Recuperar contrasena",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"correo\": \"cliente@example.test\" }" }, "url": "{{authUrl}}/api/auth/recuperar" }
+    },
+    {
+      "name": "Login con Google (abrir en navegador)",
+      "request": { "method": "GET", "url": "{{authUrl}}/api/auth/google" }
+    },
+    {
+      "name": "Administracion - listar usuarios",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{authUrl}}/api/admin/usuarios" }
+    },
+    {
+      "name": "Validacion - registro invalido (400)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Devuelve 400', () => pm.expect(pm.response.code).to.eql(400));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"nombre\": \"\", \"correo\": \"correo-invalido\", \"contrasena\": \"123\", \"confirmacion\": \"diferente\" }" }, "url": "{{authUrl}}/api/auth/registro" }
+    },
+    {
+      "name": "Seguridad - perfil sin JWT (401)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Devuelve 401', () => pm.expect(pm.response.code).to.eql(401));"] } }],
+      "request": { "method": "GET", "url": "{{usuariosUrl}}/api/perfiles/mio" }
+    },
+    {
+      "name": "Seguridad - endpoint interno sin clave (401)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Devuelve 401', () => pm.expect(pm.response.code).to.eql(401));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"destinatario\": \"prueba@example.test\", \"asunto\": \"No autorizado\", \"html\": \"<p>Prueba</p>\" }" }, "url": "http://localhost:5103/api/interno/correos" }
+    },
+    {
+      "name": "Seguridad - login inexistente (401)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Devuelve 401', () => pm.expect(pm.response.code).to.eql(401));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"correo\": \"nadie@example.test\", \"contrasena\": \"Incorrecta2026!\" }" }, "url": "{{authUrl}}/api/auth/login" }
+    },
+    {
+      "name": "Recuperacion - correo inexistente (202 generico)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('No revela existencia de cuenta', () => pm.expect(pm.response.code).to.eql(202));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"correo\": \"nadie@example.test\" }" }, "url": "{{authUrl}}/api/auth/recuperar" }
+    },
+    {
+      "name": "Administracion - cambiar estado (requiere admin)",
+      "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"activa\": true }" }, "url": "{{authUrl}}/api/admin/usuarios/{{usuarioId}}/estado" }
+    }
+  ]
+}

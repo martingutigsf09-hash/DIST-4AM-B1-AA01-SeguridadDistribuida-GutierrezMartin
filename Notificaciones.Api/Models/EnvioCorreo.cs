@@ -1,0 +1,2 @@
+namespace Notificaciones.Api.Models;
+public sealed class EnvioCorreo { public Guid Id { get; set; } = Guid.NewGuid(); public string Destinatario { get; set; } = string.Empty; public string Asunto { get; set; } = string.Empty; public string Estado { get; set; } = "Pendiente"; public DateTime CreadoEnUtc { get; set; } = DateTime.UtcNow; public DateTime? EnviadoEnUtc { get; set; } public string? Error { get; set; } }

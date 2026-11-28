@@ -1,0 +1,11 @@
+# Archivos de compilación y configuración local
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Secretos locales: no subir al repositorio
+appsettings.Development.json
+secrets.json
+*.pfx
