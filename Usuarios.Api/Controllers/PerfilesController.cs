@@ -23,11 +23,11 @@ public sealed class PerfilesController(UsuariosDbContext db) : ControllerBase
     }
 
     [HttpGet("mio"), Authorize]
-    public async Task<ActionResult<PerfilResponse>> Mio(CancellationToken ct)
+    public async Task<IActionResult> Mio(CancellationToken ct)
     {
         if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return Unauthorized();
         var p = await db.Perfiles.FindAsync([id], ct); if (p is null) return NotFound();
-        return new PerfilResponse(p.UsuarioId, p.Nombre, p.Correo, p.CreadoEnUtc, p.ActualizadoEnUtc);
+        return Ok(new { message = "Token válido y no expirado.", perfil = new PerfilResponse(p.UsuarioId, p.Nombre, p.Correo, p.CreadoEnUtc, p.ActualizadoEnUtc) });
     }
 
     [HttpPut("mio"), Authorize]
