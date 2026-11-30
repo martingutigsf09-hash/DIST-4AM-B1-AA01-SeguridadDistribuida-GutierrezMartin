@@ -192,3 +192,22 @@ END;
 COMMIT;
 GO
 
+IF OBJECT_ID(N'[TokensEmitidos]') IS NULL
+BEGIN
+    CREATE TABLE [TokensEmitidos] (
+        [Id] uniqueidentifier NOT NULL,
+        [UsuarioId] uniqueidentifier NOT NULL,
+        [Correo] nvarchar(256) NOT NULL,
+        [Identificador] nvarchar(64) NOT NULL,
+        [HashToken] nvarchar(64) NOT NULL,
+        [EmitidoEnUtc] datetime2 NOT NULL,
+        [ExpiraEnUtc] datetime2 NOT NULL,
+        CONSTRAINT [PK_TokensEmitidos] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_TokensEmitidos_AspNetUsers_UsuarioId] FOREIGN KEY ([UsuarioId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
+    );
+    CREATE INDEX [IX_TokensEmitidos_Correo] ON [TokensEmitidos] ([Correo]);
+    CREATE UNIQUE INDEX [IX_TokensEmitidos_Identificador] ON [TokensEmitidos] ([Identificador]);
+    CREATE INDEX [IX_TokensEmitidos_UsuarioId] ON [TokensEmitidos] ([UsuarioId]);
+END;
+GO
+

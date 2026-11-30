@@ -16,7 +16,7 @@ partial class AuthDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127154920_InitialCreate";
+    public override string LastMigrationId => "20261130160129_RegistroTokensEmitidos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -99,6 +99,48 @@ partial class AuthDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("Auth.Api.Models.TokenEmitido", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Correo")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<DateTime>("EmitidoEnUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiraEnUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("HashToken")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("Identificador")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<Guid>("UsuarioId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Correo");
+
+                b.HasIndex("Identificador")
+                    .IsUnique();
+
+                b.HasIndex("UsuarioId");
+
+                b.ToTable("TokensEmitidos");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -230,6 +272,17 @@ partial class AuthDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
+            });
+
+        modelBuilder.Entity("Auth.Api.Models.TokenEmitido", b =>
+            {
+                b.HasOne("Auth.Api.Models.ApplicationUser", "Usuario")
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Usuario");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
